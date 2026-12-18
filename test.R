@@ -1,0 +1,8 @@
+source("watchdog.R")
+body <- watchdog_payload("wd_demo", "Buy", "/shop", list(size = "S"))
+data <- jsonlite::fromJSON(rawToChar(body), simplifyVector = FALSE)
+stopifnot(data$site == "wd_demo", data$events[[1]]$props$size == "S")
+stopifnot(inherits(try(watchdog_payload("wd_demo", strrep("é", 41), "/"), silent = TRUE), "try-error"))
+stopifnot(inherits(try(watchdog_payload("wd_demo", "Buy", "/?x"), silent = TRUE), "try-error"))
+stopifnot(inherits(try(watchdog_send("http://example.org", "wd_demo", "Buy", "/"), silent = TRUE), "try-error"))
+curl::new_handle(postfields = body, followlocation = FALSE, timeout = 10)
